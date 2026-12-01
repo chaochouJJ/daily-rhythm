@@ -11,7 +11,10 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 0;border-bottom:1px solid var(--line)}
-h1{font-size:22px;margin:0 0 10px}
+h1{font-size:22px;margin:0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#gear{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:50%}
+#gear:hover{background:var(--line)}
 nav{display:flex;gap:4px}
 nav button{flex:1;border:0;background:none;padding:10px 0 12px;font:inherit;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
 nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
@@ -70,12 +73,12 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 </head>
 <body>
 <header>
-  <h1>Daily Rhythm</h1>
+  <div class="head"><h1>Daily Rhythm</h1><button type="button" id="gear" aria-label="連線設定" title="連線設定">⚙</button></div>
   <nav role="tablist">
     <button role="tab" data-tab="rec" aria-selected="true">記錄</button>
     <button role="tab" data-tab="hist" aria-selected="false">歷史</button>
     <button role="tab" data-tab="stat" aria-selected="false">分析</button>
-    <button role="tab" data-tab="set" aria-selected="false">設定</button>
+    <button role="tab" data-tab="set" id="tab-set-btn" aria-selected="false" hidden>設定</button>
   </nav>
 </header>
 
@@ -270,10 +273,13 @@ $('#cfg-save').addEventListener('click',()=>{
   if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)){msg.textContent='網址應該是 https://script.google.com/macros/s/…/exec';return;}
   try{localStorage.setItem('lbp-cfg',JSON.stringify({url,token}));}catch(e){msg.textContent='這個瀏覽器無法儲存設定';return;}
   msg.textContent='測試中…';
-  api('ping').then(()=>{msg.textContent='連線成功 ✓';loadHist();}).catch(err=>{msg.textContent='連線失敗：'+(err&&err.message||err);});
+  api('ping').then(()=>{msg.textContent='連線成功 ✓';$('#tab-set-btn').hidden=true;loadHist();setTimeout(()=>showTab('rec'),800);}).catch(err=>{msg.textContent='連線失敗：'+(err&&err.message||err);});
 });
-$('#cfg-clear').addEventListener('click',()=>{try{localStorage.removeItem('lbp-cfg');}catch(e){}$('#cfg-url').value=$('#cfg-token').value='';$('#cfg-msg').textContent='已清除';});
-if(!cfg().url)showTab('set');
+$('#cfg-clear').addEventListener('click',()=>{try{localStorage.removeItem('lbp-cfg');}catch(e){}$('#cfg-url').value=$('#cfg-token').value='';$('#cfg-msg').textContent='已清除';$('#tab-set-btn').hidden=false;});
+$('#gear').addEventListener('click',()=>showTab('set'));
+const configured=!!(cfg().url&&cfg().token);
+$('#tab-set-btn').hidden=configured;
+showTab(configured?'rec':'set');
 document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.f;
   document.querySelectorAll('.filters .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderHist();});
 
