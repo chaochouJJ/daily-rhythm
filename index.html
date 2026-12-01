@@ -78,7 +78,10 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 .badge{font-size:13px;font-weight:500;padding:3px 12px;border-radius:99px;white-space:nowrap}
 .badge.y{background:var(--pains);color:var(--pain)}.badge.n{background:var(--oks);color:var(--ok)}
 .rec p{margin:6px 0 0;font-size:14px;color:var(--mute)}
-.rec.old{opacity:.55}
+.rec.old{opacity:.6}
+.rec .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.ghost{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--acc);font:500 15px "Noto Sans TC",sans-serif}
+.ghost.del{color:var(--mute)}.ghost.del.sure{background:var(--pain);border-color:var(--pain);color:#fffaf3}
 .rec blockquote{margin:10px 0 2px;padding:4px 0 4px 14px;border-left:2px solid var(--gold);font:17px/1.7 "Noto Serif TC",serif;color:var(--ink);white-space:pre-wrap}
 .lbl{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 #cfg-save,#cfg-clear{font-size:16px;min-height:48px}
@@ -259,7 +262,18 @@ $('#note').addEventListener('input',saveDraft);
 $('#quote').addEventListener('input',saveDraft);
 $('#date').addEventListener('change',()=>{saveDraft();checkDup();});
 
-function checkDup(){const d=$('#date').value,el=$('#dup');const n=hist.filter(r=>r.date===d).length;el.hidden=!n;el.textContent=n?`這天已經有 ${n} 筆記錄。再送出會新增一筆，分析時以最新那筆為準。`:'';}
+function checkDup(){const d=$('#date').value,el=$('#dup');const n=hist.filter(r=>r.date===d).length;el.hidden=!n;
+  el.textContent=n?`這天已經有記錄，儲存後會直接覆蓋原本的內容，不會多一筆。`:'';
+  const b=$('#send');if(!b.disabled)b.textContent=n?'儲存修改':'送出記錄';}
+function editRec(r){
+  $('#date').value=r.date;
+  ACTS.forEach(([k])=>$('#h-'+k).value=r.acts[k]||0);
+  st.wake=new Set(String(r.wake||'').split(',').map(x=>x.trim()).filter(Boolean));
+  st.pain=r.pain==='是'||r.pain==='否'?r.pain:'';
+  $('#note').value=r.note||'';$('#quote').value=r.quote||'';
+  paint();saveDraft();checkDup();showTab('rec');
+  toast(`已載入 ${r.date}，改好後按「儲存修改」`);
+}
 
 $('#send').addEventListener('click',()=>{
   const r=collect();
@@ -267,15 +281,24 @@ $('#send').addEventListener('click',()=>{
   if(!r.wake.length)return toast('請選醒來時間，或按「沒醒來」');
   if(!r.pain)return toast('請選起床是否腰痛');
   const btn=$('#send');btn.disabled=true;btn.textContent='送出中…';
-  api('submit',r).then(()=>{toast('已送出 ✓');resetForm();loadHist();})
+  api('submit',r).then(res=>{toast(res&&res.updated?'已更新 ✓':'已送出 ✓');resetForm();loadHist();})
     .catch(err=>toast('送出失敗：'+(err&&err.message||err)))
-    .finally(()=>{btn.disabled=false;btn.textContent='送出記錄';});
+    .finally(()=>{btn.disabled=false;checkDup();});
 });
 
 const latest=()=>{const m={};hist.forEach(r=>{if(!m[r.date]||r.ts>m[r.date].ts)m[r.date]=r;});return m;};
 const wakeCount=w=>!w||w.indexOf(NONE)>=0?0:w.split(',').filter(s=>s.trim()).length;
 const wd=d=>'日一二三四五六'[new Date(d+'T00:00').getDay()];
 
+$('#hlist').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(ed){const r=hist.find(x=>x.ts===ed.dataset.edit);if(r)editRec(r);return;}
+  if(dl){
+    if(!dl.classList.contains('sure')){dl.classList.add('sure');dl.textContent='確定刪除？';setTimeout(()=>{dl.classList.remove('sure');dl.textContent='刪除';},3000);return;}
+    dl.disabled=true;dl.textContent='刪除中…';
+    api('delete',{ts:dl.dataset.del}).then(()=>{toast('已刪除');loadHist();}).catch(err=>{toast('刪除失敗：'+(err&&err.message||err));dl.disabled=false;dl.textContent='刪除';});
+  }
+});
 function renderHist(){
   const L=latest(),rows=hist.filter(r=>filter==='all'||(filter==='q'?r.quote:r.pain===filter));
   if(filter==='q'){$('#hlist').innerHTML=rows.length?rows.map(r=>`<div class="rec"><span class="d">${esc(r.date)}（${wd(r.date)}）</span><blockquote>${esc(r.quote)}</blockquote></div>`).join(''):emptyMsg('還沒有金句，今晚寫下第一句吧');return;}
@@ -283,7 +306,8 @@ function renderHist(){
     const acts=ACTS.filter(([k])=>r.acts[k]>0).map(([k,l])=>`${l} ${r.acts[k]}h`).join('・')||'沒有記錄活動';
     const old=L[r.date]!==r;
     return `<div class="rec${old?' old':''}"><div class="top"><span class="d">${esc(r.date)}（${wd(r.date)}）</span><span class="badge ${r.pain==='是'?'y':'n'}">${r.pain==='是'?'隔天腰痛':'不痛'}</span></div>
-      ${r.quote?`<blockquote>${esc(r.quote)}</blockquote>`:''}<p>${esc(acts)}</p><p>清晨醒來：${esc(r.wake||'—')}</p>${r.note?`<p>備註：${esc(r.note)}</p>`:''}${old?'<p>（同日較舊的記錄，分析不採用）</p>':''}</div>`;
+      ${r.quote?`<blockquote>${esc(r.quote)}</blockquote>`:''}<p>${esc(acts)}</p><p>清晨醒來：${esc(r.wake||'—')}</p>${r.note?`<p>備註：${esc(r.note)}</p>`:''}${old?'<p>（同一天較舊的記錄，分析不採用，可以刪掉）</p>':''}
+      <div class="acts">${old?'':`<button type="button" class="ghost" data-edit="${esc(r.ts)}">修改</button>`}<button type="button" class="ghost del" data-del="${esc(r.ts)}">刪除</button></div></div>`;
   }).join(''):emptyMsg('還沒有記錄');
 }
 
