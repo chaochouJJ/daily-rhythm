@@ -4,83 +4,124 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Rhythm</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mute:#6b7280;--line:#e3e6eb;--acc:#2f5d8a;--accs:#e6eef6;--pain:#c8442f;--pains:#fbe9e5;--ok:#3c7a55}
-@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b2129;--ink:#e8ebef;--mute:#9aa3ae;--line:#2c3440;--acc:#7fb0de;--accs:#1f3247;--pain:#ef7b66;--pains:#3a2220;--ok:#78c497}}
+/*
+VOICE   沉穩、溫柔、有質感的生活手帳，給照顧自己的成熟女性
+IDEA    一本亞麻封面的作息手帳：每天翻開一頁，寫下身體與心情
+PICTURE 頂部手繪感山丘夕陽與芒草；每項活動配細線圖示；金句是一張信紙
+COLOUR  亞麻 #f3ebe0、陶土 #a65d3f、橄欖 #6f7650、焦糖 #c08a5b、深可可 #3a2c24
+TYPE    標題 Noto Serif TC＋Cormorant Garamond 斜體；內文 Noto Sans TC
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ebe0,#1f1915);--card:light-dark(#fbf7f1,#2a221d);--ink:light-dark(#3a2c24,#efe4d6);
+--mute:light-dark(#8b7564,#b4a08f);--line:light-dark(#e6d9c7,#3d322a);--acc:light-dark(#a65d3f,#d98d6c);
+--accs:light-dark(#f1dfd2,#43302a);--pain:light-dark(#9a3f2f,#e28a76);--pains:light-dark(#f3dcd3,#452823);
+--ok:light-dark(#6f7650,#a9b184);--oks:light-dark(#e7e8d8,#2f3326);--gold:light-dark(#c08a5b,#d7a87a);
+--sky1:light-dark(#f6e4cf,#3a2a22);--sky2:light-dark(#ecd0b3,#2a201b);
+--h1:light-dark(#d9b48f,#6b4a36);--h2:light-dark(#c4916b,#553a2b);--h3:light-dark(#8f8a63,#3e4030);--h4:light-dark(#6f7650,#2c2f22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 0;border-bottom:1px solid var(--line)}
-h1{font-size:22px;margin:0}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-#gear{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:50%}
-#gear:hover{background:var(--line)}
-nav{display:flex;gap:4px}
-nav button{flex:1;border:0;background:none;padding:10px 0 12px;font:inherit;font-weight:500;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.hero{position:relative;height:178px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2))}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .t{position:absolute;left:max(5vw,18px);bottom:16px;right:70px}
+h1{margin:0;font:italic 600 40px/1 "Cormorant Garamond",serif;color:#fffaf3;letter-spacing:.01em;text-shadow:0 1px 8px rgba(58,44,36,.35)}
+.today{margin:6px 0 0;font:500 14px "Noto Serif TC",serif;color:#fffaf3;opacity:.95;text-shadow:0 1px 6px rgba(58,44,36,.4)}
+#gear{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,250,243,.55);color:#5a4334;display:grid;place-items:center}
+#gear svg{position:static;width:22px;height:22px}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:var(--bg);padding:0 12px;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;padding:12px 0;font:500 16px "Noto Serif TC",serif;color:var(--mute);border-bottom:2px solid transparent;min-height:48px}
 nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc)}
-main{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+main{max-width:640px;margin:0 auto;padding:18px 16px 120px}
 section[hidden]{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-h2{font-size:17px;margin:0 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 rgba(120,90,60,.05)}
+h2{font:600 18px/1.4 "Noto Serif TC",serif;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
 .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
-input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
 input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.act{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.act{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
 .act:first-child{border-top:0}
-.act label{font-weight:500}
+.act label{display:flex;align-items:center;gap:10px;font-weight:500}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;flex:none}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.act.on .ic{background:var(--acc);color:#fffaf3}
 .step{display:flex;align-items:center;gap:6px;flex:none}
-.step button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1}
-.step input{width:62px;text-align:center;padding:8px 4px;font-weight:700}
+.step button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1}
+.step input{width:56px;text-align:center;padding:8px 4px;font-weight:700}
 .step input.on{background:var(--accs);border-color:var(--acc);color:var(--acc)}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.chip{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-variant-numeric:tabular-nums}
-.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fffaf3}
 .chip.none{grid-column:1/-1}
 .yn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.yn button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:17px}
-.yn button[data-v=是][aria-pressed=true]{background:var(--pain);border-color:var(--pain);color:#fff}
-.yn button[data-v=否][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
-.warn{background:var(--pains);color:var(--pain);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
-.bar button{display:block;width:100%;max-width:608px;margin:0 auto;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:17px}
+.yn button{min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px "Noto Serif TC",serif}
+.yn button[data-v=是][aria-pressed=true]{background:var(--pain);border-color:var(--pain);color:#fffaf3}
+.yn button[data-v=否][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fffaf3}
+.warn{background:var(--accs);color:var(--pain);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.letter{position:relative;background:linear-gradient(var(--card),var(--card)) padding-box;overflow:hidden}
+.letter .sprig{position:absolute;right:-6px;top:-4px;width:92px;height:92px;opacity:.9;pointer-events:none}
+.letter textarea{position:relative;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);border:0;border-radius:0;padding:4px 2px;line-height:32px;font:18px/32px "Noto Serif TC",serif;resize:vertical}
+.qmark{font:italic 700 54px/0.6 "Cormorant Garamond",serif;color:var(--gold);display:block;margin:10px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.bar button{display:block;width:100%;max-width:608px;margin:0 auto;min-height:54px;border:0;border-radius:999px;background:var(--acc);color:#fffaf3;font:600 17px "Noto Serif TC",serif;letter-spacing:.1em;box-shadow:0 6px 16px rgba(166,93,63,.3)}
 .bar button:disabled{opacity:.5}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.show{opacity:1}
-.filters{display:flex;gap:8px;margin-bottom:12px}
-.filters .chip{padding:0 14px}
-.rec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters .chip{padding:0 16px}
+.filters .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .rec .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rec .d{font-weight:700;font-variant-numeric:tabular-nums}
-.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.badge.y{background:var(--pains);color:var(--pain)}.badge.n{background:var(--accs);color:var(--ok)}
+.rec .d{font:600 16px "Noto Serif TC",serif;font-variant-numeric:tabular-nums}
+.badge{font-size:13px;font-weight:500;padding:3px 12px;border-radius:99px;white-space:nowrap}
+.badge.y{background:var(--pains);color:var(--pain)}.badge.n{background:var(--oks);color:var(--ok)}
 .rec p{margin:6px 0 0;font-size:14px;color:var(--mute)}
-.rec .old{opacity:.55}
-.rec blockquote{margin:10px 0 2px;padding:6px 0 6px 12px;border-left:3px solid var(--acc);font-size:16px;color:var(--ink);white-space:pre-wrap}
-.filters{flex-wrap:wrap}
+.rec.old{opacity:.55}
+.rec blockquote{margin:10px 0 2px;padding:4px 0 4px 14px;border-left:2px solid var(--gold);font:17px/1.7 "Noto Serif TC",serif;color:var(--ink);white-space:pre-wrap}
 .lbl{display:block;font-size:14px;font-weight:500;margin:12px 0 6px}
 #cfg-save,#cfg-clear{font-size:16px;min-height:48px}
-#cfg-save{background:var(--acc);border-color:var(--acc);color:#fff}
-.big{font-size:34px;font-weight:700;line-height:1.1}
-.srow{padding:10px 0;border-top:1px solid var(--line)}
+#cfg-save{background:var(--acc);border-color:var(--acc);color:#fffaf3}
+.big{font:600 44px/1.05 "Cormorant Garamond","Noto Serif TC",serif;color:var(--acc)}
+.srow{padding:12px 0;border-top:1px dashed var(--line)}
 .srow .h{display:flex;justify-content:space-between;gap:8px;font-weight:500}
-.srow .h b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.srow .h b{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--acc)}
 .meter{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:4px}
 .meter i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .meter i span{display:block;height:100%;border-radius:4px}
 .meter em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
-.empty{color:var(--mute);text-align:center;padding:30px 0}
+.empty{color:var(--mute);text-align:center;padding:24px 0 30px}
+.empty svg{display:block;width:120px;height:96px;margin:0 auto 8px}
+@media(prefers-reduced-motion:no-preference){.hero .sun{animation:rise 1.6s ease-out both}@keyframes rise{from{transform:translateY(18px);opacity:.3}}}
+@media(max-width:380px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:34px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="head"><h1>Daily Rhythm</h1><button type="button" id="gear" aria-label="連線設定" title="連線設定">⚙</button></div>
-  <nav role="tablist">
+<header class="hero">
+  <svg viewBox="0 0 400 178" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle class="sun" cx="300" cy="96" r="30" style="fill:var(--gold);opacity:.85"/>
+    <g style="fill:none;stroke:var(--h2);stroke-width:1.4;stroke-linecap:round;opacity:.8"><path d="M236 46q5-4 10 0q5-4 10 0"/><path d="M262 32q4-3 8 0q4-3 8 0"/></g>
+    <path d="M0 118 C60 92 120 96 180 110 S300 92 400 104 V178 H0Z" style="fill:var(--h1)"/>
+    <path d="M0 136 C80 112 150 122 220 132 S340 116 400 126 V178 H0Z" style="fill:var(--h2)"/>
+    <path d="M0 152 C70 138 160 142 240 152 S350 142 400 146 V178 H0Z" style="fill:var(--h3)"/>
+    <path d="M0 166 C90 158 200 160 400 162 V178 H0Z" style="fill:var(--h4)"/>
+    <g style="fill:none;stroke:#f4e6d2;stroke-width:1.3;stroke-linecap:round;opacity:.9">
+      <path d="M352 178 C350 150 346 128 338 104"/><path d="M362 178 C362 146 366 124 374 98"/><path d="M370 178 C374 156 384 138 396 124"/>
+    </g>
+    <g style="fill:#f4e6d2;opacity:.75">
+      <ellipse cx="336" cy="98" rx="4" ry="12" transform="rotate(-18 336 98)"/><ellipse cx="376" cy="92" rx="4" ry="12" transform="rotate(16 376 92)"/><ellipse cx="398" cy="118" rx="4" ry="11" transform="rotate(42 398 118)"/>
+    </g>
+  </svg>
+  <div class="t"><h1>Daily Rhythm</h1><p class="today" id="today"></p></div>
+  <button type="button" id="gear" aria-label="連線設定" title="連線設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+</header>
+<nav role="tablist">
     <button role="tab" data-tab="rec" aria-selected="true">記錄</button>
     <button role="tab" data-tab="hist" aria-selected="false">歷史</button>
     <button role="tab" data-tab="stat" aria-selected="false">分析</button>
     <button role="tab" data-tab="set" id="tab-set-btn" aria-selected="false" hidden>設定</button>
-  </nav>
-</header>
+</nav>
 
 <main>
 <section id="tab-rec">
@@ -107,8 +148,10 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
       <button type="button" data-v="否" aria-pressed="false">不痛</button>
     </div>
   </div>
-  <div class="card">
+  <div class="card letter">
+    <svg class="sprig" viewBox="0 0 92 92" aria-hidden="true"><path d="M86 6 C64 20 46 40 30 70" style="fill:none;stroke:var(--ok);stroke-width:1.4;stroke-linecap:round"/><g style="fill:var(--ok);opacity:.75"><ellipse cx="72" cy="12" rx="9" ry="4" transform="rotate(-30 72 12)"/><ellipse cx="66" cy="28" rx="9" ry="4" transform="rotate(40 66 28)"/><ellipse cx="54" cy="32" rx="9" ry="4" transform="rotate(-40 54 32)"/><ellipse cx="48" cy="48" rx="9" ry="4" transform="rotate(50 48 48)"/><ellipse cx="38" cy="52" rx="8" ry="3.6" transform="rotate(-50 38 52)"/></g><circle cx="80" cy="22" r="2.4" style="fill:var(--gold)"/></svg>
     <h2>今日金句</h2>
+    <span class="qmark" aria-hidden="true">“</span>
     <textarea id="quote" rows="3" placeholder="寫下今天想記住的一句話"></textarea>
   </div>
   <div class="card">
@@ -148,13 +191,26 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 </section>
 </main>
 
-<div class="bar" id="bar"><button id="send">送出到 Google 表單</button></div>
+<div class="bar" id="bar"><button id="send">送出記錄</button></div>
 <div id="toast" role="status"></div>
 
 <script>
 {
 const ACTS=[['drive','開車'],['desk','坐著辦公'],['laptop','背筆電'],['backpack','背背包'],['sneakers','穿球鞋'],['lowheel','低跟鞋'],['midheel','中跟鞋'],['hike','爬山'],['run','跑步']];
 const NONE='沒醒來';
+const ICON={
+drive:'<path d="M4.5 16.5h15"/><path d="M6 16.5l1.6-5.2A2 2 0 0 1 9.5 9.8h5a2 2 0 0 1 1.9 1.5l1.6 5.2"/><path d="M4.5 16.5v2.5h3v-2.5M16.5 16.5v2.5h3v-2.5"/><circle cx="8.3" cy="14.2" r=".7"/><circle cx="15.7" cy="14.2" r=".7"/>',
+desk:'<rect x="4" y="4.5" width="16" height="10.5" rx="1.6"/><path d="M9 19.5h6M12 15v4.5"/>',
+laptop:'<rect x="6" y="6" width="12" height="8.5" rx="1.2"/><path d="M3.5 18h17l-1.6-3.5H5.1z"/>',
+backpack:'<path d="M7 9.5a5 5 0 0 1 10 0V19a1.6 1.6 0 0 1-1.6 1.6H8.6A1.6 1.6 0 0 1 7 19z"/><path d="M10 4.6a2 2 0 0 1 4 0"/><path d="M9.5 14h5v3h-5z"/>',
+sneakers:'<path d="M3 17.5V12l4-1 3 2.6 5 1.2c3 .7 5.5 1.6 5.5 2.7v1H3z"/><path d="M3 19.5h17.5"/><path d="M8.6 12.6l1.1-1.1M10.8 13.6l1.1-1.1"/>',
+lowheel:'<path d="M3.5 15.5c0-1.6 1.6-2.6 3.6-2.6l4.4-.6 6.6 2.6c1.6.6 2.4 1.4 2.4 2.6H6.5"/><path d="M3.5 15.5V19h2.4l.6-1.5"/>',
+midheel:'<path d="M4 8.5c2.2 0 3.4 2.3 5 5L13 16h6.5a1.5 1.5 0 0 1 1.5 1.5v.8H8.8"/><path d="M4 8.5V19h1.4l1.1-5.5"/>',
+hike:'<path d="M2.5 19.5l6-10.5 4 6 2.6-3.6 6.4 8.1z"/><path d="M6.8 12.6l1.7 1 1.6-1"/>',
+run:'<circle cx="14.5" cy="4.6" r="1.7"/><path d="M8.5 21l2.6-5.2 2.6 2.1V21"/><path d="M6 11.5l3-2.6h4l2 3 3 .9"/><path d="M11.1 15.8l1.6-7"/>'};
+const ico=k=>`<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg></span>`;
+const CUP='<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M50 14c-4 6 4 9 0 16M62 10c-4 6 4 9 0 16" style="fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;opacity:.8"/><ellipse cx="58" cy="84" rx="44" ry="6" style="fill:var(--line)"/><path d="M28 40h60v12a30 26 0 0 1-60 0z" style="fill:var(--accs);stroke:var(--acc);stroke-width:1.6"/><path d="M88 46c10 0 12 14 0 16" style="fill:none;stroke:var(--acc);stroke-width:1.6"/><path d="M36 52c6 4 14 4 20 0" style="fill:none;stroke:var(--ok);stroke-width:1.4;stroke-linecap:round"/></svg>';
+const emptyMsg=t=>`<div class="empty">${CUP}${t}</div>`;
 const WAKE=[];for(let h=0;h<8;h++)['00','30'].forEach(m=>WAKE.push(String(h).padStart(2,'0')+':'+m));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -170,11 +226,11 @@ let hist=[],filter='all',st={wake:new Set(),pain:''};
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600);}
 
-$('#acts').innerHTML=ACTS.map(([k,l])=>`<div class="act"><label for="h-${k}">${l}</label><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="${l}減少">−</button><input id="h-${k}" type="number" inputmode="decimal" min="0" max="24" step="1" value="0"><button type="button" data-k="${k}" data-d="1" aria-label="${l}增加">+</button></div></div>`).join('');
+$('#acts').innerHTML=ACTS.map(([k,l])=>`<div class="act" id="a-${k}"><label for="h-${k}">${ico(k)}${l}</label><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="${l}減少">−</button><input id="h-${k}" type="number" inputmode="decimal" min="0" max="24" step="1" value="0"><button type="button" data-k="${k}" data-d="1" aria-label="${l}增加">+</button></div></div>`).join('');
 $('#wake').innerHTML=WAKE.map(w=>`<button type="button" class="chip" data-w="${w}" aria-pressed="false">${w}</button>`).join('')+`<button type="button" class="chip none" data-w="${NONE}" aria-pressed="false">${NONE}（一覺到天亮）</button>`;
 
 function paint(){
-  ACTS.forEach(([k])=>{const i=$('#h-'+k);i.classList.toggle('on',Number(i.value)>0);});
+  ACTS.forEach(([k])=>{const i=$('#h-'+k),on=Number(i.value)>0;i.classList.toggle('on',on);$('#a-'+k).classList.toggle('on',on);});
   document.querySelectorAll('#wake .chip').forEach(b=>b.setAttribute('aria-pressed',st.wake.has(b.dataset.w)));
   document.querySelectorAll('#pain button').forEach(b=>b.setAttribute('aria-pressed',st.pain===b.dataset.v));
 }
@@ -213,7 +269,7 @@ $('#send').addEventListener('click',()=>{
   const btn=$('#send');btn.disabled=true;btn.textContent='送出中…';
   api('submit',r).then(()=>{toast('已送出 ✓');resetForm();loadHist();})
     .catch(err=>toast('送出失敗：'+(err&&err.message||err)))
-    .finally(()=>{btn.disabled=false;btn.textContent='送出到 Google 表單';});
+    .finally(()=>{btn.disabled=false;btn.textContent='送出記錄';});
 });
 
 const latest=()=>{const m={};hist.forEach(r=>{if(!m[r.date]||r.ts>m[r.date].ts)m[r.date]=r;});return m;};
@@ -222,20 +278,20 @@ const wd=d=>'日一二三四五六'[new Date(d+'T00:00').getDay()];
 
 function renderHist(){
   const L=latest(),rows=hist.filter(r=>filter==='all'||(filter==='q'?r.quote:r.pain===filter));
-  if(filter==='q'){$('#hlist').innerHTML=rows.length?rows.map(r=>`<div class="rec"><span class="d">${esc(r.date)}（${wd(r.date)}）</span><blockquote>${esc(r.quote)}</blockquote></div>`).join(''):'<p class="empty">還沒有金句</p>';return;}
+  if(filter==='q'){$('#hlist').innerHTML=rows.length?rows.map(r=>`<div class="rec"><span class="d">${esc(r.date)}（${wd(r.date)}）</span><blockquote>${esc(r.quote)}</blockquote></div>`).join(''):emptyMsg('還沒有金句，今晚寫下第一句吧');return;}
   $('#hlist').innerHTML=rows.length?rows.map(r=>{
     const acts=ACTS.filter(([k])=>r.acts[k]>0).map(([k,l])=>`${l} ${r.acts[k]}h`).join('・')||'沒有記錄活動';
     const old=L[r.date]!==r;
     return `<div class="rec${old?' old':''}"><div class="top"><span class="d">${esc(r.date)}（${wd(r.date)}）</span><span class="badge ${r.pain==='是'?'y':'n'}">${r.pain==='是'?'隔天腰痛':'不痛'}</span></div>
       ${r.quote?`<blockquote>${esc(r.quote)}</blockquote>`:''}<p>${esc(acts)}</p><p>清晨醒來：${esc(r.wake||'—')}</p>${r.note?`<p>備註：${esc(r.note)}</p>`:''}${old?'<p>（同日較舊的記錄，分析不採用）</p>':''}</div>`;
-  }).join(''):'<p class="empty">還沒有記錄</p>';
+  }).join(''):emptyMsg('還沒有記錄');
 }
 
 function meter(label,v,n,color){const p=n?Math.round(v*100):0;return `<div class="meter"><span>${label}</span><i><span style="width:${p}%;background:${color}"></span></i><em>${n?p+'%':'—'}</em></div>`;}
 
 function renderStats(){
   const days=Object.values(latest()),P=days.filter(d=>d.pain==='是'),N=days.length;
-  if(!N){$('#stats').innerHTML='<p class="empty">還沒有資料</p>';return;}
+  if(!N){$('#stats').innerHTML=emptyMsg('累積幾天記錄後，這裡會告訴你哪些活動和腰痛有關');return;}
   const base=P.length/N;
   const rows=ACTS.map(([k,l])=>{
     const w=days.filter(d=>d.acts[k]>0),wo=days.filter(d=>!(d.acts[k]>0));
@@ -283,6 +339,7 @@ showTab(configured?'rec':'set');
 document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.f;
   document.querySelectorAll('.filters .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));renderHist();});
 
+{const d=new Date();$('#today').textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日・星期${'日一二三四五六'[d.getDay()]}`;}
 loadDraft();loadHist();
 }
 </script>
