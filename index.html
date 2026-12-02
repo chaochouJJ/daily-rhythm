@@ -59,6 +59,9 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 .yn button{min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 17px "Noto Sans TC",system-ui,sans-serif}
 .yn button[data-v=是][aria-pressed=true]{background:var(--pain);border-color:var(--pain);color:#fffaf3}
 .yn button[data-v=否][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fffaf3}
+.remind{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--oks);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:15px}
+.remind button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ok);color:#fffaf3;font:700 15px "Noto Sans TC",system-ui,sans-serif}
+.badge.w{background:var(--line);color:var(--mute)}
 .warn{background:var(--accs);color:var(--pain);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 .letter{position:relative;background:linear-gradient(var(--card),var(--card)) padding-box;overflow:hidden}
 .letter .sprig{position:absolute;right:-6px;top:-4px;width:92px;height:92px;opacity:.9;pointer-events:none}
@@ -128,9 +131,10 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 
 <main>
 <section id="tab-rec">
+  <div id="remind" class="remind" hidden></div>
   <div class="card">
     <h2>活動日期</h2>
-    <p class="sub">建議每天早上填：前一天的活動 ＋ 今天早上的狀況。</p>
+    <p class="sub">晚上填當天的活動，隔天早上再回來補填醒來時間和腰痛。選到已經填過的日期，會自動帶出內容。</p>
     <input type="date" id="date">
     <div id="dup" class="warn" hidden></div>
   </div>
@@ -141,11 +145,12 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
   </div>
   <div class="card">
     <h2>隔天清晨醒來時間</h2>
-    <p class="sub">可複選，半小時為單位。</p>
+    <p class="sub">非必填，可複選，隔天早上再補也可以。</p>
     <div class="chips" id="wake"></div>
   </div>
   <div class="card">
     <h2>隔天起床腰痛？</h2>
+    <p class="sub">非必填，隔天早上再補；再按一次可以取消選擇。</p>
     <div class="yn" id="pain">
       <button type="button" data-v="是" aria-pressed="false">會痛</button>
       <button type="button" data-v="否" aria-pressed="false">不痛</button>
@@ -241,15 +246,30 @@ function collect(){
   const acts={};ACTS.forEach(([k])=>acts[k]=Math.max(0,Number($('#h-'+k).value)||0));
   return{date:$('#date').value,acts,wake:[...st.wake].sort(),pain:st.pain,note:$('#note').value.trim(),quote:$('#quote').value.trim()};
 }
-function saveDraft(){try{localStorage.setItem('lbp-draft',JSON.stringify(collect()));}catch(e){}}
+let dirty=false,loadedDate='';
+const todayStr=()=>ymd(new Date());
+function saveDraft(){dirty=true;try{localStorage.setItem('lbp-draft',JSON.stringify(collect()));}catch(e){}}
+function fill(d){
+  ACTS.forEach(([k])=>$('#h-'+k).value=d&&d.acts&&d.acts[k]||0);
+  st.wake=new Set(Array.isArray(d&&d.wake)?d.wake:String(d&&d.wake||'').split(',').map(x=>x.trim()).filter(Boolean));
+  st.pain=d&&(d.pain==='是'||d.pain==='否')?d.pain:'';
+  $('#note').value=d&&d.note||'';$('#quote').value=d&&d.quote||'';paint();
+}
 function loadDraft(){
   let d=null;try{d=JSON.parse(localStorage.getItem('lbp-draft')||'null');}catch(e){}
-  const y=new Date();y.setDate(y.getDate()-1);
-  $('#date').value=(d&&d.date)||ymd(y);
-  if(d){ACTS.forEach(([k])=>$('#h-'+k).value=d.acts&&d.acts[k]||0);st.wake=new Set(d.wake||[]);st.pain=d.pain||'';$('#note').value=d.note||'';$('#quote').value=d.quote||'';}
-  paint();
+  $('#date').value=todayStr();
+  if(d&&d.date===todayStr()){fill(d);dirty=true;}
+  else{try{localStorage.removeItem('lbp-draft');}catch(e){}paint();}
 }
-function resetForm(){try{localStorage.removeItem('lbp-draft');}catch(e){}ACTS.forEach(([k])=>$('#h-'+k).value=0);st={wake:new Set(),pain:''};$('#note').value='';$('#quote').value='';const y=new Date();y.setDate(y.getDate()-1);$('#date').value=ymd(y);paint();checkDup();}
+function resetForm(){try{localStorage.removeItem('lbp-draft');}catch(e){}fill(null);$('#date').value=todayStr();dirty=false;loadedDate='';checkDup();}
+const recOf=d=>latest()[d];
+function autoLoad(){const d=$('#date').value,r=recOf(d);if(r&&!dirty){fill(r);loadedDate=d;}}
+function remind(){
+  const y=new Date();y.setDate(y.getDate()-1);const ys=ymd(y),r=recOf(ys),el=$('#remind');
+  el.hidden=!(r&&!r.pain);
+  if(!el.hidden)el.innerHTML=`<span>${y.getMonth()+1}/${y.getDate()} 的醒來時間和腰痛還沒填</span><button type="button" id="remind-go">補填</button>`;
+}
+$('#remind').addEventListener('click',e=>{if(e.target.id!=='remind-go')return;const y=new Date();y.setDate(y.getDate()-1);const r=recOf(ymd(y));if(r){editRec(r);$('#wake').scrollIntoView({behavior:'smooth',block:'center'});}});
 
 $('#acts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('#h-'+b.dataset.k);i.value=Math.min(24,Math.max(0,(Number(i.value)||0)+Number(b.dataset.d)));paint();saveDraft();});
 $('#acts').addEventListener('input',()=>{paint();saveDraft();});
@@ -257,29 +277,28 @@ $('#wake').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)
   if(w===NONE){st.wake=st.wake.has(NONE)?new Set():new Set([NONE]);}
   else{st.wake.delete(NONE);st.wake.has(w)?st.wake.delete(w):st.wake.add(w);}
   paint();saveDraft();});
-$('#pain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pain=b.dataset.v;paint();saveDraft();});
+$('#pain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pain=st.pain===b.dataset.v?'':b.dataset.v;paint();saveDraft();});
 $('#note').addEventListener('input',saveDraft);
 $('#quote').addEventListener('input',saveDraft);
-$('#date').addEventListener('change',()=>{saveDraft();checkDup();});
+$('#date').addEventListener('change',()=>{
+  const d=$('#date').value,r=recOf(d);
+  if(r){fill(r);loadedDate=d;dirty=false;toast(`已帶出 ${d} 的記錄`);}
+  else if(loadedDate){fill(null);loadedDate='';dirty=false;}
+  try{localStorage.setItem('lbp-draft',JSON.stringify(collect()));}catch(e){}
+  checkDup();});
 
 function checkDup(){const d=$('#date').value,el=$('#dup');const n=hist.filter(r=>r.date===d).length;el.hidden=!n;
   el.textContent=n?`這天已經有記錄，儲存後會直接覆蓋原本的內容，不會多一筆。`:'';
   const b=$('#send');if(!b.disabled)b.textContent=n?'儲存修改':'送出記錄';}
 function editRec(r){
-  $('#date').value=r.date;
-  ACTS.forEach(([k])=>$('#h-'+k).value=r.acts[k]||0);
-  st.wake=new Set(String(r.wake||'').split(',').map(x=>x.trim()).filter(Boolean));
-  st.pain=r.pain==='是'||r.pain==='否'?r.pain:'';
-  $('#note').value=r.note||'';$('#quote').value=r.quote||'';
-  paint();saveDraft();checkDup();showTab('rec');
+  $('#date').value=r.date;fill(r);loadedDate=r.date;dirty=false;
+  checkDup();showTab('rec');
   toast(`已載入 ${r.date}，改好後按「儲存修改」`);
 }
 
 $('#send').addEventListener('click',()=>{
   const r=collect();
   if(!r.date)return toast('請選活動日期');
-  if(!r.wake.length)return toast('請選醒來時間，或按「沒醒來」');
-  if(!r.pain)return toast('請選起床是否腰痛');
   const btn=$('#send');btn.disabled=true;btn.textContent='送出中…';
   api('submit',r).then(res=>{toast(res&&res.updated?'已更新 ✓':'已送出 ✓');resetForm();loadHist();})
     .catch(err=>toast('送出失敗：'+(err&&err.message||err)))
@@ -305,8 +324,8 @@ function renderHist(){
   $('#hlist').innerHTML=rows.length?rows.map(r=>{
     const acts=ACTS.filter(([k])=>r.acts[k]>0).map(([k,l])=>`${l} ${r.acts[k]}h`).join('・')||'沒有記錄活動';
     const old=L[r.date]!==r;
-    return `<div class="rec${old?' old':''}"><div class="top"><span class="d">${esc(r.date)}（${wd(r.date)}）</span><span class="badge ${r.pain==='是'?'y':'n'}">${r.pain==='是'?'隔天腰痛':'不痛'}</span></div>
-      ${r.quote?`<blockquote>${esc(r.quote)}</blockquote>`:''}<p>${esc(acts)}</p><p>清晨醒來：${esc(r.wake||'—')}</p>${r.note?`<p>備註：${esc(r.note)}</p>`:''}${old?'<p>（同一天較舊的記錄，分析不採用，可以刪掉）</p>':''}
+    return `<div class="rec${old?' old':''}"><div class="top"><span class="d">${esc(r.date)}（${wd(r.date)}）</span><span class="badge ${r.pain==='是'?'y':r.pain==='否'?'n':'w'}">${r.pain==='是'?'隔天腰痛':r.pain==='否'?'不痛':'待補填'}</span></div>
+      ${r.quote?`<blockquote>${esc(r.quote)}</blockquote>`:''}<p>${esc(acts)}</p><p>清晨醒來：${esc(r.wake||'未填')}</p>${r.note?`<p>備註：${esc(r.note)}</p>`:''}${old?'<p>（同一天較舊的記錄，分析不採用，可以刪掉）</p>':''}
       <div class="acts">${old?'':`<button type="button" class="ghost" data-edit="${esc(r.ts)}">修改</button>`}<button type="button" class="ghost del" data-del="${esc(r.ts)}">刪除</button></div></div>`;
   }).join(''):emptyMsg('還沒有記錄');
 }
@@ -314,8 +333,8 @@ function renderHist(){
 function meter(label,v,n,color){const p=n?Math.round(v*100):0;return `<div class="meter"><span>${label}</span><i><span style="width:${p}%;background:${color}"></span></i><em>${n?p+'%':'—'}</em></div>`;}
 
 function renderStats(){
-  const days=Object.values(latest()),P=days.filter(d=>d.pain==='是'),N=days.length;
-  if(!N){$('#stats').innerHTML=emptyMsg('累積幾天記錄後，這裡會告訴你哪些活動和腰痛有關');return;}
+  const days=Object.values(latest()).filter(d=>d.pain==='是'||d.pain==='否'),P=days.filter(d=>d.pain==='是'),N=days.length;
+  if(!N){$('#stats').innerHTML=emptyMsg('累積幾天有填腰痛的記錄後，這裡會告訴你哪些活動和腰痛有關');return;}
   const base=P.length/N;
   const rows=ACTS.map(([k,l])=>{
     const w=days.filter(d=>d.acts[k]>0),wo=days.filter(d=>!(d.acts[k]>0));
@@ -323,9 +342,10 @@ function renderStats(){
     const avg=a=>a.length?(a.reduce((s,d)=>s+d.acts[k],0)/a.length).toFixed(1):'—';
     return{l,w,wo,rw,rwo,diff:w.length&&wo.length?rw-rwo:-9,ap:avg(P),an:avg(days.filter(d=>d.pain==='否'))};
   }).sort((a,b)=>b.diff-a.diff);
-  const wakeP=P.length?(P.reduce((s,d)=>s+wakeCount(d.wake),0)/P.length).toFixed(1):'—';
+  const avgWake=a=>{a=a.filter(d=>d.wake);return a.length?(a.reduce((s,d)=>s+wakeCount(d.wake),0)/a.length).toFixed(1):'—';};
+  const wakeP=avgWake(P);
   const NP=days.filter(d=>d.pain==='否');
-  const wakeN=NP.length?(NP.reduce((s,d)=>s+wakeCount(d.wake),0)/NP.length).toFixed(1):'—';
+  const wakeN=avgWake(NP);
   $('#stats').innerHTML=`<div class="card"><div class="big">${Math.round(base*100)}%</div><p class="sub" style="margin:4px 0 0">共 ${N} 天，其中 ${P.length} 天隔天腰痛${N<14?'。建議累積兩週以上再判斷。':''}</p></div>
   <div class="card"><h2>哪些活動跟腰痛一起出現？</h2><p class="sub">比較「有做」和「沒做」那天，隔天腰痛的比例。差距越大越值得注意，越上面越可疑。</p>
   ${rows.map(r=>`<div class="srow"><div class="h"><span>${r.l}</span><b>${r.diff>-9?(r.diff>=0?'+':'')+Math.round(r.diff*100)+'%':'資料不足'}</b></div>
@@ -336,7 +356,7 @@ function renderStats(){
 }
 
 function loadHist(){
-  api('history').then(r=>{hist=r||[];renderHist();renderStats();checkDup();})
+  api('history').then(r=>{hist=r||[];renderHist();renderStats();autoLoad();checkDup();remind();})
     .catch(err=>{$('#hlist').innerHTML=$('#stats').innerHTML=`<p class="empty">讀取失敗：${esc(err&&err.message||err)}</p>`;});
 }
 
